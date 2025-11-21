@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Product Recommendation System</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .container { margin-top: 100px; max-width: 600px; }
+        .btn-home { margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container text-center">
+    <h1>Contact Us</h1>
+    <p class="lead mt-4">
+        Have questions or feedback? Reach out to us using the contact information below.
+    </p>
+
+    <p><i class="fas fa-envelope"></i> Email: info@example.com</p>
+    <p><i class="fas fa-phone"></i> Phone: +1234567890</p>
+    <p><i class="fas fa-map-marker-alt"></i> Address: 123 Street, City, Country</p>
+
+    <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg btn-home">
+        <i class="fas fa-home"></i> Back to Home
+    </a>
+</div>
+
+</body>
+</html>
