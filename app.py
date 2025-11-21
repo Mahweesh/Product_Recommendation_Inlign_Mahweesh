@@ -4,19 +4,15 @@ import random
 from flask_sqlalchemy import SQLAlchemy
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
 app = Flask(__name__)
-
 # Load CSV files
 trending_products = pd.read_csv("models/trending_products.csv")
 train_data = pd.read_csv("models/clean_data.csv")
-
 # Database configuration
 app.secret_key = "alskdjfwoeieiurlskdjfslkdjf"
-app.config['SQLALCHEMY_DATABASE_URI'] = "mysql://root:@localhost/ecom"
+app.config['SQLALCHEMY_DATABASE_URI'] = "mysql://root:@localhost:3307/ecom"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
-
 # Define database models
 class Signup(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -28,41 +24,31 @@ class Signin(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(100), nullable=False)
     password = db.Column(db.String(100), nullable=False)
-
 # Helper: truncate product names
 def truncate(text, length):
     return text[:length] + "..." if len(text) > length else text
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
 def keyword_based_recommendations(train_data, keyword, top_n=10):
     keyword = keyword.lower().strip()
-    
     # Make sure Tags column is string and no NaN
     train_data = train_data.copy()
     train_data['Tags'] = train_data['Tags'].fillna('').astype(str).str.lower()
-    
     # TF-IDF vectorization
     tfidf = TfidfVectorizer(stop_words='english')
     tfidf_matrix = tfidf.fit_transform(train_data['Tags'])
-    
     # Transform the keyword as a query vector
     query_vec = tfidf.transform([keyword])
-    
     # Compute cosine similarity between keyword and all products
     cosine_sim = cosine_similarity(query_vec, tfidf_matrix).flatten()
-    
     # Get top N product indices
     top_indices = cosine_sim.argsort()[::-1][:top_n]
-    
     # Return top products with non-zero similarity
     recommended = train_data.iloc[top_indices].copy()
     recommended['similarity'] = cosine_sim[top_indices]
     recommended = recommended[recommended['similarity'] > 0]
-    
     return recommended[['Name','ReviewCount','Brand','ImageURL','Rating']]
-
 # Content-based recommendations function
 def content_based_recommendations(train_data, item_name, top_n=10):
     if item_name not in train_data['Name'].values:
@@ -75,11 +61,9 @@ def content_based_recommendations(train_data, item_name, top_n=10):
     sim_scores = sorted(sim_scores, key=lambda x: x[1], reverse=True)
     top_indices = [i[0] for i in sim_scores[1:top_n+1]]
     return train_data.iloc[top_indices][['Name','ReviewCount','Brand','ImageURL','Rating']]
-
 # Random images and price list
 random_image_urls = [f"static/img/img_{i}.png" for i in range(1,9)]
 price_list = [40,50,60,70,100,122,106,50,30,50]
-
 # Routes
 @app.route("/")
 @app.route("/index")
@@ -120,7 +104,6 @@ def signup():
 def signin():
     username = request.form['signinUsername']
     password = request.form['signinPassword']
-    
     # Check user in DB
     user = Signin.query.filter_by(username=username, password=password).first()
     if user:
@@ -153,10 +136,6 @@ def recommendations():
                            random_product_image_urls=random_images,
                            random_price=random.choice(price_list),
                            message=message)
-
-
-
-
 @app.route("/home")
 def home():
     random_images = [random.choice(random_image_urls) for _ in range(len(trending_products))]
@@ -167,7 +146,6 @@ def home():
                            random_price=random.choice(price_list),
                            signup_message=None)
 
-
 @app.route("/about")
 def about():
     return render_template("about.html")
@@ -175,7 +153,6 @@ def about():
 @app.route("/contact")
 def contact():
     return render_template("contact.html")
-
 
 if __name__ == "__main__":
     app.run(debug=True)
